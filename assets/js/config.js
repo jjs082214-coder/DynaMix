@@ -1,0 +1,8 @@
+// Replace these values before deployment. Never add a service-role key here.
+window.DYNAMIX_CONFIG={
+  supabaseUrl:"",
+  supabaseAnonKey:"",
+  releasesUrl:"https://api.github.com/repos/nuiautri/DynaMix/releases/latest",
+  mirrorBaseUrl:"https://dynamix.gt.tc/downloads/",
+  launchScheme:"dynamix://"
+};
