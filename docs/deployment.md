@@ -10,7 +10,7 @@ Configure `assets/js/config.js`:
 window.DYNAMIX_CONFIG = {
   supabaseUrl: "https://PROJECT.supabase.co",
   supabaseAnonKey: "PUBLIC_ANON_KEY",
-  releasesUrl: "https://api.github.com/repos/nuiautri/DynaMix/releases/latest",
+  releasesUrl: "https://api.github.com/repos/jjs082214-coder/DynaMix/releases/latest",
   mirrorBaseUrl: "https://dynamix.gt.tc/downloads/",
   launchScheme: "dynamix://"
 };

@@ -67,7 +67,7 @@ $version = if ($env:DYNAMIX_VERSION) { $env:DYNAMIX_VERSION } else { "0.1.0-dev"
   version = $version
   sha256 = "sha256:$hash"
   dmd = "dmd.zip"
-  release = "nuiautri/DynaMix"
+  release = "jjs082214-coder/DynaMix"
 } | ConvertTo-Json -Depth 3 | ForEach-Object {
   [IO.File]::WriteAllText((Join-Path $dist "version.json"), $_, (New-Object System.Text.UTF8Encoding($false)))
 }

@@ -22,7 +22,7 @@ Directory.CreateDirectory(temp);
 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
 http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DynaMix-Bootstrapper", "1"));
 
-var githubApi = "https://api.github.com/repos/nuiautri/DynaMix/releases/latest";
+var githubApi = "https://api.github.com/repos/jjs082214-coder/DynaMix/releases/latest";
 var mirror = "https://dynamix.gt.tc/downloads";
 var versionPath = Path.Combine(temp, "version.json");
 var dmdPath = Path.Combine(temp, "dmd.zip");

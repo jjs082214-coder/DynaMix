@@ -4,7 +4,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$releasesUrl = "https://api.github.com/repos/nuiautri/DynaMix/releases/latest"
+$releasesUrl = "https://api.github.com/repos/jjs082214-coder/DynaMix/releases/latest"
 $mirrorUrl = "https://dynamix.gt.tc/downloads"
 $cache = Join-Path $env:LOCALAPPDATA "DynaMix"
 $temp = Join-Path $env:TEMP ("DynaMix-" + [guid]::NewGuid())
