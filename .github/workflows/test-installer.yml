@@ -44,14 +44,31 @@ jobs:
         shell: pwsh
         run: |
           $bootstrapper = Join-Path $env:DYNAMIX_INSTALL_PATH "DynaMix Bootstrapper.exe"
-          $process = Start-Process -FilePath $bootstrapper -Wait -PassThru
+          $process = New-Object System.Diagnostics.Process
+          $process.StartInfo.FileName = $bootstrapper
+          $process.StartInfo.UseShellExecute = $false
+          if (-not $process.Start()) { throw "Bootstrapper did not start." }
+          if (-not $process.WaitForExit(90000)) {
+            $process.Kill()
+            throw "Bootstrapper did not finish within 90 seconds."
+          }
           if ($process.ExitCode -ne 0) { throw "Bootstrapper exited with $($process.ExitCode)." }
-          $cache = Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0\DynaMix.exe"
-          if (-not (Test-Path $cache)) { throw "Bootstrapper did not download and extract the GitHub release." }
+          $client = Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0\DynaMix.exe"
+          if (-not (Test-Path $client)) { throw "Bootstrapper did not download and extract the GitHub release." }
+          "DYNAMIX_CACHE_CLIENT=$client" >> $env:GITHUB_ENV
       - name: Uninstall from disposable runner
         if: always()
         shell: pwsh
         run: |
+          if ($env:DYNAMIX_CACHE_CLIENT) {
+            $clientPath = [IO.Path]::GetFullPath($env:DYNAMIX_CACHE_CLIENT)
+            Get-CimInstance Win32_Process -Filter "Name='DynaMix.exe'" |
+              Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq $clientPath } |
+              ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+          }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0")) {
+            Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0")
+          }
           $uninstaller = Join-Path $env:RUNNER_TEMP "DynaMixSandbox\unins000.exe"
           if (Test-Path $uninstaller) {
             $process = Start-Process -FilePath $uninstaller -ArgumentList @(
