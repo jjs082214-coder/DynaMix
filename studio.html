@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DynaMix Studio</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">D</span><span>DynaMix</span></a>
+    <nav class="topnav" aria-label="Main navigation"><a href="index.html">Home</a><a href="games.html">Games</a><a class="active" href="studio.html">Studio</a><a href="develop.html">Develop</a></nav>
+    <div class="account"><span id="authStatus">Checking account…</span></div>
+  </header>
+  <aside class="sidebar"><nav class="side-links" aria-label="Site sections"><a href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a href="character.html">Avatar</a><a href="studio.html">Studio</a><a href="develop.html">Develop</a><a href="profile.html">Profile</a><a href="friends.html">Friends</a><a href="messages.html">Messages</a><a href="groups.html">Groups</a><a href="forum.html">Forum</a><a href="download.html">Download</a></nav></aside>
+  <main class="main studio-main">
+    <div class="section-heading"><h1>DynaMix Studio</h1><a href="develop.html">Creator uploads</a></div>
+    <section class="panel studio-toolbar">
+      <label>Place name <input id="placeName" type="text" maxlength="80" value="New Place"></label>
+      <label>Brick color <input id="brickColor" type="color" value="#4e82bd"></label>
+      <label>Brick footprint
+        <select id="brickSize"><option value="1,1">1 × 1</option><option value="2,2" selected>2 × 2</option><option value="4,2">4 × 2</option><option value="4,4">4 × 4</option></select>
+      </label>
+      <button id="placeTool" class="button" type="button" aria-pressed="true">Place</button>
+      <button id="selectTool" class="button secondary" type="button" aria-pressed="false">Select</button>
+      <button id="deleteBrick" class="button secondary" type="button" disabled>Delete selected</button>
+      <button id="clearMap" class="button secondary" type="button">Clear map</button>
+      <button id="openMap" class="button secondary" type="button">Open .dmx</button>
+      <input id="mapFile" type="file" accept=".dmx,application/json" hidden>
+      <button id="downloadMap" class="button" type="button">Download .dmx</button>
+    </section>
+    <section class="panel studio-canvas-panel">
+      <canvas id="studioCanvas" width="960" height="560" aria-label="Top-down place editor canvas"></canvas>
+      <p id="studioStatus" class="upload-status" role="status" aria-live="polite">Place bricks on the grid, then download your .dmx file.</p>
+    </section>
+    <section class="panel studio-help">
+      <h2>About this Studio build</h2>
+      <p>This browser editor creates a top-down block map with positions, sizes, colors, stud surfaces, and basic collision settings. Use <strong>Develop → Creator uploads</strong> to store the downloaded map in your private account storage.</p>
+      <p>Script editing, 3D preview, moderation/public publishing, and loading maps in the desktop client are not implemented yet. Uploaded files remain private.</p>
+    </section>
+  </main>
+  <script src="assets/js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/studio.js"></script>
+</body>
+</html>

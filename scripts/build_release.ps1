@@ -7,7 +7,10 @@ New-Item -ItemType Directory -Force -Path $dist,$htdocs | Out-Null
 # Copy static htdocs portal. These paths use explicit relative links.
 Get-ChildItem -Path $root -Directory | Where-Object { $_.Name -notin @(".git","dist","htdocs","godot") } | Out-Null
 Copy-Item -Path (Join-Path $root "*.html") -Destination $htdocs -Force
-Copy-Item -Recurse -Force (Join-Path $root "assets") (Join-Path $htdocs "assets")
+$htdocsAssets = Join-Path $htdocs "assets"
+if (Test-Path $htdocsAssets) { Remove-Item -LiteralPath $htdocsAssets -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $htdocsAssets | Out-Null
+Copy-Item -Path (Join-Path $root "assets\*") -Destination $htdocsAssets -Recurse -Force
 
 $godotPath = $env:DYNAMIX_GODOT_PATH
 if (-not $godotPath) {
@@ -71,8 +74,14 @@ $version = if ($env:DYNAMIX_VERSION) { $env:DYNAMIX_VERSION } else { "0.1.0-dev"
 } | ConvertTo-Json -Depth 3 | ForEach-Object {
   [IO.File]::WriteAllText((Join-Path $dist "version.json"), $_, (New-Object System.Text.UTF8Encoding($false)))
 }
-Copy-Item -Force (Join-Path $dist "dmd.zip") (Join-Path $htdocs "dmd.zip")
-Copy-Item -Force (Join-Path $dist "version.json") (Join-Path $htdocs "version.json")
+$downloadMirror = Join-Path $htdocs "downloads"
+New-Item -ItemType Directory -Force -Path $downloadMirror | Out-Null
+Copy-Item -Force (Join-Path $dist "dmd.zip") (Join-Path $downloadMirror "dmd.zip")
+Copy-Item -Force (Join-Path $dist "version.json") (Join-Path $downloadMirror "version.json")
+foreach ($staleFile in @("dmd.zip","version.json")) {
+  $rootCopy = Join-Path $htdocs $staleFile
+  if (Test-Path $rootCopy) { Remove-Item -LiteralPath $rootCopy -Force }
+}
 $dmdHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "dmd.zip")).Hash.ToLowerInvariant()
 $clientHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "DynaMix.exe")).Hash.ToLowerInvariant()
 $pckHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "DynaMix.pck")).Hash.ToLowerInvariant()

@@ -1,6 +1,45 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DynaMix — Make, Play, Share</title><link rel="stylesheet" href="assets/css/site.css"></head><body>
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">D</span><span>DynaMix</span></a><nav class="topnav"><a class="active" href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a href="develop.html">Develop</a><a href="forum.html">Forum</a></nav><div class="account"><span id="authStatus">Guest</span><button id="authButton" class="button small" type="button">Log in</button></div></header>
-<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button><div class="side-links"><a href="index.html">🏠 Home</a><a href="games.html">🎮 Games</a><a href="catalog.html">🛍️ Catalog</a><a href="character.html">👤 Avatar</a><a href="develop.html">🔨 Develop</a><a href="profile.html">Profile</a><a href="friends.html">Friends</a><a href="messages.html">Messages</a><a href="groups.html">Groups</a><a href="forum.html">Forum</a><a href="download.html">Download</a></div></aside>
-<main class="main"><section class="hero"><div><p class="eyebrow">FREE BLOCK-BUILDING FUN</p><h1>Imagine. Build. Play together.</h1><p>Explore player-made worlds, build with stud bricks, and earn DynaTix.</p><div class="actions"><a class="button" href="games.html">Play now</a><a class="button secondary" href="download.html">Get the client</a></div></div><div class="hero-bricks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section><section><div class="section-heading"><h2>Popular Games</h2><a href="games.html">See all</a></div><div class="card-grid" id="popularGames"></div></section><section><div class="section-heading"><h2>Catalog</h2><a href="catalog.html">Visit catalog</a></div><div class="card-grid" id="popularCatalog"></div></section></main>
-<script src="assets/js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DynaMix — Build and play</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">D</span><span>DynaMix</span></a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a class="active" href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a href="develop.html">Develop</a><a href="forum.html">Forum</a>
+    </nav>
+    <div class="account"><span id="authStatus">Checking account…</span><button id="authButton" class="button small" type="button">Log in</button></div>
+  </header>
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle navigation">☰</button>
+    <nav class="side-links" aria-label="Site sections">
+      <a href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a href="character.html">Avatar</a><a href="develop.html">Develop</a><a href="profile.html">Profile</a><a href="friends.html">Friends</a><a href="messages.html">Messages</a><a href="groups.html">Groups</a><a href="forum.html">Forum</a><a href="download.html">Download</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">A FREE BLOCK-BUILDING COMMUNITY</p>
+        <h1>Make a world of your own.</h1>
+        <p>Build places, share your creations, and explore DynaMix worlds.</p>
+        <div class="actions"><a class="button" href="games.html">Explore games</a><a class="button secondary" href="develop.html">Open Develop</a></div>
+      </div>
+    </section>
+    <section>
+      <div class="section-heading"><h2>First world</h2><a href="games.html">View DynaWorld</a></div>
+      <div class="card-grid" id="popularGames"></div>
+    </section>
+    <section>
+      <div class="section-heading"><h2>Catalog</h2><a href="catalog.html">Visit catalog</a></div>
+      <div id="popularCatalog"></div>
+    </section>
+  </main>
+  <script src="assets/js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

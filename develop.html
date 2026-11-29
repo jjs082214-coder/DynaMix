@@ -1,5 +1,50 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Develop - DynaMix</title><link rel="stylesheet" href="assets/css/site.css"></head><body>
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">D</span>DynaMix</a><nav class="topnav"><a href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a class="active" href="develop.html">Develop</a><a href="forum.html">Forum</a></nav><div class="account"><span id="authStatus">Guest</span></div></header>
-<aside class="sidebar"><div class="side-links"><a href="index.html">🏠 Home</a><a href="games.html">🎮 Games</a><a href="catalog.html">🛍️ Catalog</a><a href="character.html">👤 Avatar</a><a href="develop.html">🔨 Develop</a><a href="profile.html">Profile</a><a href="friends.html">Friends</a><a href="messages.html">Messages</a><a href="groups.html">Groups</a><a href="forum.html">Forum</a><a href="download.html">Download</a></div></aside>
-<main class="main"><div class="section-heading"><h1>Develop</h1></div><section class="panel"><h2>Upload a Place</h2><p>DynaMix Studio publishes compact <code>.dmx</code> maps. Maps are validated locally and by server policy before release.</p><div class="form-row"><input type="text" placeholder="Place name"><select><option>Public</option><option>Friends</option><option>Private</option></select></div><div class="form-row"><input type="file" accept=".dmx"></div><button class="button" type="button" onclick="alert('Connect Supabase storage and run SQL migrations first.')">Upload</button></section></main>
-<script src="assets/js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Develop — DynaMix</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">D</span><span>DynaMix</span></a>
+    <nav class="topnav" aria-label="Main navigation"><a href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a class="active" href="develop.html">Develop</a><a href="forum.html">Forum</a></nav>
+    <div class="account"><span id="authStatus">Checking account…</span></div>
+  </header>
+  <aside class="sidebar"><nav class="side-links" aria-label="Site sections"><a href="index.html">Home</a><a href="games.html">Games</a><a href="catalog.html">Catalog</a><a href="character.html">Avatar</a><a href="develop.html">Develop</a><a href="profile.html">Profile</a><a href="friends.html">Friends</a><a href="messages.html">Messages</a><a href="groups.html">Groups</a><a href="forum.html">Forum</a><a href="download.html">Download</a></nav></aside>
+  <main class="main">
+    <div class="section-heading"><h1>Develop</h1></div>
+    <p><a class="button" href="studio.html">Open DynaMix Studio</a></p>
+    <section class="panel">
+      <h2>Creator uploads</h2>
+      <p>Upload a DynaMix place map, clothing texture, or UGC model. Files are stored privately under your account; uploads are not public or playable until publishing and review are implemented.</p>
+      <form id="creatorUploadForm">
+        <label for="assetType">What are you uploading?</label>
+        <div class="form-row">
+          <select id="assetType" name="assetType" required>
+            <option value="place">Place map (.dmx)</option>
+            <option value="clothing">Clothing texture (PNG, JPG, WebP)</option>
+            <option value="ugc">UGC preview image or GLB model</option>
+          </select>
+        </div>
+        <label for="assetName">Name</label>
+        <div class="form-row"><input id="assetName" name="name" type="text" maxlength="80" required></div>
+        <label for="creatorFile">File</label>
+        <div class="form-row"><input id="creatorFile" name="file" type="file" accept=".dmx" required></div>
+        <button class="button" id="uploadSubmit" type="submit">Upload privately</button>
+        <p id="uploadStatus" class="upload-status" role="status" aria-live="polite">Sign in and configure Supabase to upload creator files.</p>
+      </form>
+    </section>
+    <section class="panel storage-info">
+      <h2>Where your files go</h2>
+      <p>Place maps are stored in the private <code>dmx-places</code> bucket. Clothing and UGC files go in the private <code>creator-assets</code> bucket. Each path is scoped to your account ID; the website's static <code>htdocs</code> folder is only for site pages and public frontend assets.</p>
+      <p>Place map limit: 50 MB. Clothing and UGC limit: 20 MB. Supported clothing files are PNG, JPG, and WebP; UGC also accepts GLB. A .dmx upload must be JSON with a <code>bricks</code> array.</p>
+    </section>
+  </main>
+  <script src="assets/js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/creator-uploads.js"></script>
+</body>
+</html>
