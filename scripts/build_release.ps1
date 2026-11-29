@@ -49,8 +49,14 @@ if (-not $innoCompiler -and -not (Test-Path (Join-Path $dist "DynaMix-Setup-0.1.
 $dmdContents = Join-Path $dist "dmd"
 if (Test-Path $dmdContents) { Remove-Item -Recurse -Force $dmdContents }
 New-Item -ItemType Directory -Force -Path $dmdContents | Out-Null
-Copy-Item -Path (Join-Path $dist "DynaMix.exe") -Destination $dmdContents -ErrorAction Stop
-Copy-Item -Path (Join-Path $dist "DynaMix.pck") -Destination $dmdContents -ErrorAction Stop
+foreach ($name in @("DynaMix.exe","DynaMix.pck")) {
+  $sourcePath = Join-Path $dist $name
+  $packagePath = Join-Path $dmdContents $name
+  Copy-Item -LiteralPath $sourcePath -Destination $packagePath -Force -ErrorAction Stop
+  $sourceHash = (Get-FileHash -Algorithm SHA256 $sourcePath).Hash
+  $packageHash = (Get-FileHash -Algorithm SHA256 $packagePath).Hash
+  if ($sourceHash -ne $packageHash) { throw "$name was not copied correctly into the release package." }
+}
 $dmdZip = Join-Path $dist "dmd.zip"
 if (Test-Path $dmdZip) { Remove-Item $dmdZip }
 Compress-Archive -Path (Join-Path $dmdContents "*") -DestinationPath $dmdZip
