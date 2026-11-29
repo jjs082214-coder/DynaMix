@@ -12,7 +12,8 @@ DynaMix is a free, retro-inspired block-building sandbox portal. This repository
 - Short-lived `dynamix://` launch token Edge Function
 - Godot 4 project shell
 - PowerShell bootstrapper/update foundation
-- Release packaging and GitHub Actions workflow
+- Self-contained .NET bootstrapper and Inno Setup installer build
+- Godot Windows export preset, release packaging, and GitHub Actions workflow
 - Deployment and `.dmx` format documentation
 
 **Not claimed as complete:** a compiled Godot game, Luau GDExtension, WebRTC multiplayer implementation, host migration, or signed/compiled Windows installer is not present.
@@ -47,12 +48,14 @@ Currency is not writable by clients. The profile update grant excludes `dynatix_
 
 ## Static deployment
 
+Prerequisites for a full local installer build: Godot 4.5.1 with matching export templates, .NET 8 SDK, and Inno Setup 6 or 7. The tools can be selected explicitly with `DYNAMIX_GODOT_PATH`, `DYNAMIX_DOTNET_PATH`, and `DYNAMIX_ISCC_PATH`.
+
 Run:
 ```powershell
 ./scripts/build_release.ps1
 ```
 
-This creates `htdocs/` and `dist/`. Upload the contents of `htdocs/` to `dynamix.gt.tc` with the same relative paths. Deploy `.html` and `assets/` without rewriting links.
+This exports the Windows client and `.pck`, compiles the bootstrapper, packages `dmd.zip`, writes SHA-256 manifests, compiles the Inno installer when the compiler is available, and creates `htdocs/` and `dist/`. Upload the contents of `htdocs/` to `dynamix.gt.tc` with the same relative paths. Deploy `.html` and `assets/` without rewriting links.
 
 ## Native prerequisites
 
@@ -61,7 +64,7 @@ This creates `htdocs/` and `dist/`. Upload the contents of `htdocs/` to `dynamix
 - C/C++ toolchain and matching Godot GDExtension headers for Luau
 - Inno Setup for installer compilation
 
-The bootstrapper fetches GitHub Releases `dmd.zip` and `version.json`, falls back to `dynamix.gt.tc/downloads`, verifies SHA-256, extracts to LocalAppData, and launches `DynaMix.exe`. Its PS1 source is not a compiled `.exe`; package it with Inno Setup or a signed native launcher before production distribution.
+The compiled bootstrapper fetches GitHub Releases `dmd.zip` and `version.json`, falls back to `dynamix.gt.tc/downloads`, then uses the package bundled by the installer if neither remote is available. It verifies SHA-256 before extraction to LocalAppData and launches `DynaMix.exe`. The installer is generated as `dist/DynaMix-Setup-0.1.0.exe`. The launcher and installer are unsigned; obtain and configure a publisher signing certificate before production distribution.
 
 ## Native URI
 

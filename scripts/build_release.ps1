@@ -9,19 +9,48 @@ Get-ChildItem -Path $root -Directory | Where-Object { $_.Name -notin @(".git","d
 Copy-Item -Path (Join-Path $root "*.html") -Destination $htdocs -Force
 Copy-Item -Recurse -Force (Join-Path $root "assets") (Join-Path $htdocs "assets")
 
-$godot = Get-Command godot4 -ErrorAction SilentlyContinue
-if (-not $godot) { $godot = Get-Command godot -ErrorAction SilentlyContinue }
-if ($godot) {
-  & $godot.Source --headless --path (Join-Path $root "godot") --export-release "Windows Desktop" (Join-Path $dist "DynaMix.exe")
+$godotPath = $env:DYNAMIX_GODOT_PATH
+if (-not $godotPath) {
+  $godotCommand = Get-Command godot4 -ErrorAction SilentlyContinue
+  if (-not $godotCommand) { $godotCommand = Get-Command godot -ErrorAction SilentlyContinue }
+  if ($godotCommand) { $godotPath = $godotCommand.Source }
+}
+if ($godotPath) {
+  if (-not (Test-Path $godotPath)) { throw "DYNAMIX_GODOT_PATH does not exist: $godotPath" }
+  & $godotPath --headless --path (Join-Path $root "godot") --editor --quit
+  if ($LASTEXITCODE -ne 0) { throw "Godot project import failed." }
+  & $godotPath --headless --path (Join-Path $root "godot") --export-release "Windows Desktop" (Join-Path $dist "DynaMix.exe")
   if ($LASTEXITCODE -ne 0) { throw "Godot export failed." }
-} else {
-  Write-Warning "Godot 4 was not found. dmd.zip will not contain a compiled client."
+} elseif (-not (Test-Path (Join-Path $dist "DynaMix.exe")) -or -not (Test-Path (Join-Path $dist "DynaMix.pck"))) {
+  throw "Godot 4 was not found and no existing DynaMix.exe/DynaMix.pck export is available."
+}
+
+$dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
+if ($env:DYNAMIX_DOTNET_PATH) { $dotnet = @{ Source = $env:DYNAMIX_DOTNET_PATH } }
+if ($dotnet) {
+  Push-Location (Join-Path $root "launcher")
+  try {
+    & $dotnet.Source publish "DynaMixBootstrapper.csproj" -c Release -r win-x64 --self-contained true -o publish
+    if ($LASTEXITCODE -ne 0) { throw "Bootstrapper publish failed." }
+  } finally { Pop-Location }
+} elseif (-not (Test-Path (Join-Path $root "launcher\publish\DynaMix Bootstrapper.exe"))) {
+  throw ".NET SDK was not found and the compiled bootstrapper is missing."
+}
+
+$innoCompiler = $env:DYNAMIX_ISCC_PATH
+if (-not $innoCompiler) {
+  $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+  if ($iscc) { $innoCompiler = $iscc.Source }
+}
+if (-not $innoCompiler -and -not (Test-Path (Join-Path $dist "DynaMix-Setup-0.1.0.exe"))) {
+  throw "Inno Setup ISCC.exe was not found; install Inno Setup or set DYNAMIX_ISCC_PATH."
 }
 
 $dmdContents = Join-Path $dist "dmd"
+if (Test-Path $dmdContents) { Remove-Item -Recurse -Force $dmdContents }
 New-Item -ItemType Directory -Force -Path $dmdContents | Out-Null
-Copy-Item -Path (Join-Path $dist "DynaMix.exe") -Destination $dmdContents -ErrorAction SilentlyContinue
-Copy-Item -Recurse -Force (Join-Path $root "godot") (Join-Path $dmdContents "core")
+Copy-Item -Path (Join-Path $dist "DynaMix.exe") -Destination $dmdContents -ErrorAction Stop
+Copy-Item -Path (Join-Path $dist "DynaMix.pck") -Destination $dmdContents -ErrorAction Stop
 $dmdZip = Join-Path $dist "dmd.zip"
 if (Test-Path $dmdZip) { Remove-Item $dmdZip }
 Compress-Archive -Path (Join-Path $dmdContents "*") -DestinationPath $dmdZip
@@ -33,7 +62,25 @@ $version = if ($env:DYNAMIX_VERSION) { $env:DYNAMIX_VERSION } else { "0.1.0-dev"
   sha256 = "sha256:$hash"
   dmd = "dmd.zip"
   release = "nuiautri/DynaMix"
-} | ConvertTo-Json -Depth 3 | Set-Content -Encoding utf8 (Join-Path $dist "version.json")
+} | ConvertTo-Json -Depth 3 | ForEach-Object {
+  [IO.File]::WriteAllText((Join-Path $dist "version.json"), $_, (New-Object System.Text.UTF8Encoding($false)))
+}
 Copy-Item -Force (Join-Path $dist "dmd.zip") (Join-Path $htdocs "dmd.zip")
 Copy-Item -Force (Join-Path $dist "version.json") (Join-Path $htdocs "version.json")
+$dmdHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "dmd.zip")).Hash.ToLowerInvariant()
+$clientHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "DynaMix.exe")).Hash.ToLowerInvariant()
+$pckHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "DynaMix.pck")).Hash.ToLowerInvariant()
+@(
+  "$dmdHash  dmd.zip"
+  "$clientHash  DynaMix.exe"
+  "$pckHash  DynaMix.pck"
+) | Set-Content -Encoding ascii (Join-Path $dist "SHA256SUMS.txt")
+if ($innoCompiler) {
+  & $innoCompiler (Join-Path $root "installer\DynaMix.iss")
+  if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
+  $installerHash = (Get-FileHash -Algorithm SHA256 (Join-Path $dist "DynaMix-Setup-0.1.0.exe")).Hash.ToLowerInvariant()
+  Add-Content -Encoding ascii (Join-Path $dist "SHA256SUMS.txt") "$installerHash  DynaMix-Setup-0.1.0.exe"
+}
+& (Join-Path $root "tests\validate_release.ps1")
+if ($LASTEXITCODE -ne 0) { throw "Release artifact validation failed." }
 Write-Output "Built static portal in htdocs and release files in dist."

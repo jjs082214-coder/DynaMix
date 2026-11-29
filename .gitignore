@@ -1,5 +1,9 @@
 dist/
 htdocs/
+godot/.godot/
+launcher/bin/
+launcher/obj/
+launcher/publish/
 .DS_Store
 Thumbs.db
 .env
