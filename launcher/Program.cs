@@ -81,8 +81,11 @@ var version = root.GetProperty("version").GetString() ?? "0.1.0";
 var expectedHash = root.GetProperty("sha256").GetString()?.Replace("sha256:", "", StringComparison.OrdinalIgnoreCase).Trim();
 
 using var sha = SHA256.Create();
-await using var dmdStream = File.OpenRead(dmdPath);
-var actualHash = Convert.ToHexString(await sha.ComputeHashAsync(dmdStream)).ToLowerInvariant();
+string actualHash;
+await using (var dmdStream = File.OpenRead(dmdPath))
+{
+    actualHash = Convert.ToHexString(await sha.ComputeHashAsync(dmdStream)).ToLowerInvariant();
+}
 if (expectedHash is null || expectedHash.Length != 64 || !expectedHash.All(Uri.IsHexDigit) ||
     !actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
 {
@@ -104,13 +107,13 @@ var info = new ProcessStartInfo
     FileName = client,
     UseShellExecute = false
 };
+Directory.Delete(temp, true);
 if (!string.IsNullOrWhiteSpace(launchUri))
 {
     info.ArgumentList.Add("--dynamix-url");
     info.ArgumentList.Add(launchUri);
 }
 Process.Start(info);
-Directory.Delete(temp, true);
 
 static async Task DownloadAsync(HttpClient http, Uri uri, string path)
 {

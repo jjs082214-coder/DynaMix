@@ -60,14 +60,17 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          if ($env:DYNAMIX_CACHE_CLIENT) {
-            $clientPath = [IO.Path]::GetFullPath($env:DYNAMIX_CACHE_CLIENT)
+          $clientPath = Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0\DynaMix.exe"
+          if (Test-Path $clientPath) {
+            $clientPath = [IO.Path]::GetFullPath($clientPath)
             Get-CimInstance Win32_Process -Filter "Name='DynaMix.exe'" |
               Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq $clientPath } |
-              ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+              ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+            Start-Sleep -Seconds 2
           }
-          if (Test-Path (Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0")) {
-            Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0")
+          $cache = Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0"
+          if (Test-Path $cache) {
+            Remove-Item -Recurse -Force $cache
           }
           $uninstaller = Join-Path $env:RUNNER_TEMP "DynaMixSandbox\unins000.exe"
           if (Test-Path $uninstaller) {
