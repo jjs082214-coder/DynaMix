@@ -1,0 +1,61 @@
+name: Test installer sandbox
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-update-uninstall:
+    runs-on: windows-latest
+    steps:
+      - name: Download latest release installer
+        shell: pwsh
+        run: |
+          $release = Invoke-RestMethod "https://api.github.com/repos/jjs082214-coder/DynaMix/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -eq "DynaMix-Setup-0.1.0.exe" } | Select-Object -First 1
+          if (-not $asset) { throw "Latest release does not contain the installer." }
+          $installer = Join-Path $env:RUNNER_TEMP $asset.name
+          Invoke-WebRequest $asset.browser_download_url -OutFile $installer
+          "DYNAMIX_INSTALLER=$installer" >> $env:GITHUB_ENV
+      - name: Install in disposable runner
+        shell: pwsh
+        run: |
+          $installPath = Join-Path $env:RUNNER_TEMP "DynaMixSandbox"
+          $process = Start-Process -FilePath $env:DYNAMIX_INSTALLER -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/NOICONS", "/DIR=$installPath"
+          ) -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)." }
+          foreach ($relative in @("DynaMix Bootstrapper.exe","bootstrap\dmd.zip","bootstrap\version.json")) {
+            if (-not (Test-Path (Join-Path $installPath $relative))) {
+              throw "Installed file is missing: $relative"
+            }
+          }
+          $manifest = Get-Content (Join-Path $installPath "bootstrap\version.json") -Raw | ConvertFrom-Json
+          if ($manifest.release -ne "jjs082214-coder/DynaMix") {
+            throw "Installer bundle points to a different release repository."
+          }
+          $expected = ([string]$manifest.sha256).Replace("sha256:","").ToLowerInvariant()
+          $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $installPath "bootstrap\dmd.zip")).Hash.ToLowerInvariant()
+          if ($expected -ne $actual) { throw "Bundled DynaMix package hash mismatch." }
+          "DYNAMIX_INSTALL_PATH=$installPath" >> $env:GITHUB_ENV
+      - name: Verify installed bootstrapper updates from GitHub
+        shell: pwsh
+        run: |
+          $bootstrapper = Join-Path $env:DYNAMIX_INSTALL_PATH "DynaMix Bootstrapper.exe"
+          $process = Start-Process -FilePath $bootstrapper -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Bootstrapper exited with $($process.ExitCode)." }
+          $cache = Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0\DynaMix.exe"
+          if (-not (Test-Path $cache)) { throw "Bootstrapper did not download and extract the GitHub release." }
+      - name: Uninstall from disposable runner
+        if: always()
+        shell: pwsh
+        run: |
+          $uninstaller = Join-Path $env:RUNNER_TEMP "DynaMixSandbox\unins000.exe"
+          if (Test-Path $uninstaller) {
+            $process = Start-Process -FilePath $uninstaller -ArgumentList @(
+              "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
+            ) -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Uninstaller exited with $($process.ExitCode)." }
+          }
