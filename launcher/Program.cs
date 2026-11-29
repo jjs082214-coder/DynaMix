@@ -110,6 +110,7 @@ var info = new ProcessStartInfo
 Directory.Delete(temp, true);
 if (!string.IsNullOrWhiteSpace(launchUri))
 {
+    info.ArgumentList.Add("--");
     info.ArgumentList.Add("--dynamix-url");
     info.ArgumentList.Add(launchUri);
 }

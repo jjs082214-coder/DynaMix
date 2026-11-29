@@ -42,7 +42,7 @@ Expand-Archive -Path $dmdPath -DestinationPath $extract -Force
 
 $exe = Get-ChildItem $extract -Filter "DynaMix.exe" -Recurse | Select-Object -First 1
 if (-not $exe) { throw "DynaMix.exe was not found in dmd.zip." }
-if ($LaunchUri) { Start-Process -FilePath $exe.FullName -ArgumentList @("--dynamix-url",$LaunchUri) }
+if ($LaunchUri) { Start-Process -FilePath $exe.FullName -ArgumentList @("--","--dynamix-url",$LaunchUri) }
 else { Start-Process -FilePath $exe.FullName }
 
 Remove-Item -Recurse -Force $temp

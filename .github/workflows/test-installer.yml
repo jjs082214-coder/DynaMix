@@ -36,6 +36,10 @@ jobs:
           if ($manifest.release -ne "jjs082214-coder/DynaMix") {
             throw "Installer bundle points to a different release repository."
           }
+          $protocolCommand = (Get-Item "HKCU:\Software\Classes\dynamix\shell\open\command" -ErrorAction Stop).GetValue("")
+          if ($protocolCommand -notlike "*DynaMix Bootstrapper.exe*") {
+            throw "Installer did not register the dynamix:// launch protocol."
+          }
           $expected = ([string]$manifest.sha256).Replace("sha256:","").ToLowerInvariant()
           $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $installPath "bootstrap\dmd.zip")).Hash.ToLowerInvariant()
           if ($expected -ne $actual) { throw "Bundled DynaMix package hash mismatch." }
@@ -55,6 +59,24 @@ jobs:
           if ($process.ExitCode -ne 0) { throw "Bootstrapper exited with $($process.ExitCode)." }
           $client = Join-Path $env:LOCALAPPDATA "DynaMix\v-0.1.0\DynaMix.exe"
           if (-not (Test-Path $client)) { throw "Bootstrapper did not download and extract the GitHub release." }
+          $probe = New-Object System.Diagnostics.Process
+          $probe.StartInfo.FileName = $client
+          $probe.StartInfo.UseShellExecute = $false
+          $probe.StartInfo.RedirectStandardOutput = $true
+          $probe.StartInfo.RedirectStandardError = $true
+          foreach ($argument in @("--headless", "--quit-after", "1", "--", "--dynamix-url", "dynamix://place/1/play")) {
+            $probe.StartInfo.ArgumentList.Add($argument)
+          }
+          if (-not $probe.Start()) { throw "DynaMix client URI probe did not start." }
+          $output = $probe.StandardOutput.ReadToEnd()
+          $errorOutput = $probe.StandardError.ReadToEnd()
+          if (-not $probe.WaitForExit(30000)) {
+            $probe.Kill()
+            throw "DynaMix client URI probe timed out."
+          }
+          if ($probe.ExitCode -ne 0 -or $output -notmatch [regex]::Escape("Launch URI: dynamix://place/1/play")) {
+            throw "DynaMix client did not receive the URI. Output: $output $errorOutput"
+          }
           "DYNAMIX_CACHE_CLIENT=$client" >> $env:GITHUB_ENV
       - name: Uninstall from disposable runner
         if: always()
